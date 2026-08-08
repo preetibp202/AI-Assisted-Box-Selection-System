@@ -1,91 +1,82 @@
 # AI-Assisted Box Selection System
 
-## Project Overview
-A deterministic, rule-based Django application designed to recommend the most cost-effective and dimensionally suitable shipping box for ecommerce orders. Built with Python 3.12, Django 5.x, and Django REST API views.
+Welcome to the AI-Assisted Box Selection System! This project is a web application built using **Python** and **Django**. Its main job is to help warehouse workers figure out the best shipping box to use for a customer's order. 
 
-## Features
-- **Deterministic 3D Box Packing Engine**: Evaluates item fit using 6 orthogonal 3D spatial rotations per product.
-- **4-Tier Cost Optimization**: Ranks suitable boxes deterministically by **Cost $\rightarrow$ Wasted Volume $\rightarrow$ Weight Margin $\rightarrow$ Box Code**.
-- **Transparent Diagnostics**: Provides clear explanations for selected boxes and failure rationale for rejected boxes (`EXCEEDS_WEIGHT_CAPACITY`, `EXCEEDS_VOLUME_CAPACITY`, `ITEM_TOO_LARGE`, `SPATIAL_PACKING_FAILED`).
-- **Flexible Order Payload**: Supports both raw ad-hoc item dimensions/weights and database product SKU references.
-- **Audit Logging**: Persists all recommendation requests, space efficiency metrics, and notes in `RecommendationAudit`.
-- **Comprehensive Test Coverage**: Tested across unit and integration test cases covering exact fits, rotational fits, oversized orders, overweight orders, cost tie-breakers, and invalid inputs.
+Instead of guessing which box to use, this system calculates the perfect box based on the size and weight of the items.
 
-## Architecture
-The application follows a standard Django MTV (Model-Template-View) pattern augmented with a distinct Service and Engine layer:
-- **Models**: `Product`, `Box`, `Order`, `OrderItem`, `RecommendationAudit`.
-- **Services**: `RecommendationService` bridges the ORM models and the engine, parsing requests and logging audits.
-- **Engine**: `BoxSelectionEngine` handles pure Python computational logic (3D AABB non-overlapping packing) using isolated data structures (`Item`, `BoxCandidate`).
-- **Views**: Exposes REST endpoints (`/api/boxes/recommend/`) and renders a simulator UI template (`/`).
+---
 
-## Setup Instructions
+## 🌟 What This Project Does (Features)
 
-### 1. Prerequisites
-- Python 3.10+ (Tested on Python 3.12)
-- Virtual Environment (`venv`)
+When you are explaining this project, here are the core features you can talk about:
 
-### 2. Installation Commands
+1. **Smart 3D Packing**: The system doesn't just look at total volume. It actually simulates rotating the items in 3D space (length, width, height) to see if they can physically fit inside a box.
+2. **Cost Optimization**: If multiple boxes can fit the order, the system always picks the **cheapest** one to save the company money.
+3. **Clear Explanations**: If a box is rejected (for example, if it's too small or the order is too heavy), the system tells you *exactly* why it was rejected. 
+4. **Interactive UI**: There is a clean web interface where warehouse staff can test out different orders.
+5. **REST API**: Other software can talk to this system using a JSON API endpoint.
+
+---
+
+## 🏗️ How It Works (Architecture)
+
+This project uses the standard Django MTV (Model-Template-View) pattern:
+
+- **Database Models (`models.py`)**: Stores our `Product` catalog, available `Box` sizes, and keeps an audit log of every recommendation requested.
+- **The Engine (`packer.py`)**: This is where the heavy lifting happens. It contains the math and logic to check if items overlap in 3D space.
+- **The Service (`services.py`)**: This connects the Database to the Engine. It reads the API request, gets the data, runs the engine, and formats the response.
+- **Views (`views.py`)**: Handles the web pages and API requests.
+
+---
+
+## 🚀 How to Run the Project on Your Computer
+
+If you want to run this code on your machine, just open your terminal (PowerShell or VS Code Terminal) and type these commands in order:
+
+### 1. Set up the Environment
 ```bash
-# Clone repository and navigate to root
-cd ai_box_selection
-
-# Create and activate virtual environment
+# Create a virtual environment so we don't mess up your global Python
 python -m venv venv
 
-# On Windows:
+# Activate it (Windows)
 .\venv\Scripts\activate
-# On Linux/macOS:
-source venv/bin/activate
-
-# Install dependencies
-pip install -r requirements.txt
 ```
 
-### 3. Database Setup & Migration Commands
+### 2. Install Requirements & Setup Database
 ```bash
-# Apply database migrations
+# Install Django and testing tools
+pip install -r requirements.txt
+
+# Create the database tables
 python manage.py migrate
 
-# Seed demonstration box and product catalog
+# Load some fake products and boxes into the database so we can test it
 python manage.py seed_data
 ```
 
-### 4. How to run the server
+### 3. Run the App
 ```bash
-# Start local server on port 8000
+# Start the local web server
 python manage.py runserver
 ```
-Visit `http://127.0.0.1:8000/` in your browser to access the Simulator UI.
+Now, open your web browser and go to: **http://127.0.0.1:8000/**
 
-### 5. How to run tests
+---
+
+## 🧪 How to Test the Project
+
+We wrote 31 automated tests to prove the math and logic work perfectly. To run the tests, use this command:
 ```bash
-# Run the pytest suite
 pytest tests/ -v
-
-# Or use Django's test runner
-python manage.py test
 ```
 
-## Recommendation Logic
-The core engine employs a **3D Spatial Bin Packing Heuristic** combined with a **4-Tier Multi-Key Sorting Optimization** strategy.
-1. **Feasibility Pre-Filters**: Checks overall weight, volume, and individual boundary dimensions.
-2. **Spatial Test**: Uses an Axis-Aligned Bounding Box (AABB) packing algorithm evaluating all 6 spatial rotations.
-3. **Sorting**: 
-   - Tier 1: Lowest Monetary Cost
-   - Tier 2: Lowest Wasted Volume
-   - Tier 3: Lowest Excess Weight Margin
-   - Tier 4: Lexicographical Box Code Tie-breaker
+---
 
-## Limitations
-- **Rigid Cuboids Only**: The AABB heuristic assumes all products are perfectly rigid 3D rectangles. It may overestimate the required volume for soft or compressible items (like clothing).
-- **Time Complexity**: While robust for typical orders, the recursive DFS packing algorithm has a worst-case exponential time complexity ($O(6^N)$) for highly fragmented orders where items nearly, but do not perfectly, fit.
+## 🔌 API Usage Example
 
-## API Usage
+If you want to ask the system for a box recommendation using code, you can send a `POST` request to `/api/boxes/recommend/`.
 
-### Box Recommendation Endpoint
-`POST /api/boxes/recommend/`
-
-#### Request Payload
+**What you send (The Request):**
 ```json
 {
   "items": [
@@ -101,7 +92,7 @@ The core engine employs a **3D Spatial Bin Packing Heuristic** combined with a *
 }
 ```
 
-#### Successful Response (`HTTP 200 OK`)
+**What you get back (The Response):**
 ```json
 {
   "status": "SUCCESS",
@@ -114,11 +105,5 @@ The core engine employs a **3D Spatial Bin Packing Heuristic** combined with a *
 }
 ```
 
-## GitHub Actions Information
-This project is configured with a continuous integration pipeline (`.github/workflows/ci.yml`). 
-On every `push` and `pull_request` to the `main` or `master` branches, GitHub Actions will:
-1. Provision Ubuntu runners.
-2. Set up Python versions 3.10, 3.11, and 3.12 via a build matrix.
-3. Install project dependencies.
-4. Run Django framework consistency checks.
-5. Execute the complete `pytest` automated test suite to prevent regressions.
+## 🛠️ GitHub Actions (CI/CD)
+This project includes a `.github/workflows/ci.yml` file. Every time code is pushed to GitHub, GitHub automatically creates a temporary computer, installs Python, and runs all of our tests to make sure we didn't break anything!
