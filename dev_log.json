@@ -1,0 +1,151 @@
+[
+  {
+    "prompt_number": 1,
+    "timestamp": "2026-08-08T16:22:18+05:30",
+    "user_prompt": "I am working on a Python/Django hiring assignment called: 'AI-Assisted Box Selection System' ... Inspect current workspace, report existing files/Django setup, propose architecture, assumptions/ambiguities, recommendations, and maintain AI_USAGE log.",
+    "ai_response_summary": "Inspected workspace, initialized ai_box_selection folder, created AI_USAGE.md and dev_log.json, formulated proposed architecture, assumptions, and next steps.",
+    "files_changed": [
+      "AI_USAGE.md",
+      "dev_log.json"
+    ],
+    "decisions_made": [
+      "Initialized workspace at C:\\Users\\Patil\\.gemini\\antigravity\\scratch\\ai_box_selection",
+      "Established dual logging mechanism (AI_USAGE.md and dev_log.json)",
+      "Formulated proposed architecture and box packing strategy"
+    ],
+    "status": "ACCEPTED",
+    "mistakes_discovered": [],
+    "verification_performed": "Verified workspace state and initial file creation."
+  },
+  {
+    "prompt_number": 2,
+    "timestamp": "2026-08-08T16:24:13+05:30",
+    "user_prompt": "Now design the detailed technical specification for the Box Selection System before implementing the core logic. Define precisely product/box dimensions, fit check, rotations, weight capacity, suitable box definition, ranking strategy, no box fits, tie breaking, invalid input handling. Create DESIGN.md.",
+    "ai_response_summary": "Designed technical specification in DESIGN.md defining 6-orientation 3D fitting, 4-tier deterministic ranking key, fallback mechanisms, and strict input validation rules. Updated AI_USAGE.md.",
+    "files_changed": [
+      "DESIGN.md",
+      "AI_USAGE.md",
+      "dev_log.json"
+    ],
+    "decisions_made": [
+      "Created DESIGN.md technical specification document",
+      "Defined 6 spatial 3D orthogonal rotational permutations per item",
+      "Established 4-tier deterministic sorting rule: (Cost ASC, Wasted Volume ASC, Weight Margin ASC, Box Code ASC)"
+    ],
+    "status": "ACCEPTED",
+    "mistakes_discovered": [],
+    "verification_performed": "Validated DESIGN.md structure and algorithm pseudocode logic."
+  },
+  {
+    "prompt_number": 3,
+    "timestamp": "2026-08-08T16:26:20+05:30",
+    "user_prompt": "Proceed with implementation of the Django foundation based on the approved design... Implement Django project setup, Product/Box/Order models, admin registration, migrations, validators, requirements.txt, seed data, and model unit tests.",
+    "ai_response_summary": "Built full Django foundation including Product, Box, Order, OrderItem, RecommendationAudit models with strict positive dimension validators. Created migrations, admin site registration, seed_data management command, and test suite.",
+    "files_changed": [
+      "requirements.txt",
+      ".gitignore",
+      "manage.py",
+      "pytest.ini",
+      "config/settings.py",
+      "config/urls.py",
+      "config/wsgi.py",
+      "shipping/models.py",
+      "shipping/admin.py",
+      "shipping/views.py",
+      "shipping/urls.py",
+      "shipping/migrations/0001_initial.py",
+      "shipping/management/commands/seed_data.py",
+      "tests/test_models.py",
+      "AI_USAGE.md",
+      "dev_log.json"
+    ],
+    "decisions_made": [
+      "Created RecommendationAudit model for persistent audit logging",
+      "Added seed_data command explicitly tagging demo data",
+      "Configured pytest.ini for pytest-django compatibility"
+    ],
+    "status": "ACCEPTED",
+    "mistakes_discovered": [
+      "Initial pytest missing DJANGO_SETTINGS_MODULE environment variable (fixed via pytest.ini)",
+      "Staticfiles directory warning (fixed via static placeholder file)"
+    ],
+    "verification_performed": "Executed python manage.py migrate, manage.py seed_data, manage.py test (6 passed in 0.038s), and pytest (6 passed in 0.62s)."
+  },
+  {
+    "prompt_number": 4,
+    "timestamp": "2026-08-08T16:37:45+05:30",
+    "user_prompt": "Now implement the core box recommendation engine... Accept one or more products, account for dimensions and weight, test 6 rotations, deterministic ranking, return diagnostic explanations, and unit tests covering 10 key scenarios.",
+    "ai_response_summary": "Implemented BoxSelectionEngine in shipping/engine/packer.py with 3D spatial coordinate packing heuristic and 4-tier deterministic ranking. Created 10 test scenarios in tests/test_engine.py and verified all 16 tests pass.",
+    "files_changed": [
+      "shipping/engine/__init__.py",
+      "shipping/engine/structures.py",
+      "shipping/engine/packer.py",
+      "tests/test_engine.py",
+      "AI_USAGE.md",
+      "dev_log.json"
+    ],
+    "decisions_made": [
+      "Built 3D AABB non-overlapping packing algorithm with 6 rotational permutations per item",
+      "Implemented 4-tier deterministic sorting: (Cost ASC, Wasted Volume ASC, Weight Margin ASC, Code ASC)",
+      "Returned rich diagnostic evaluation logs per box candidate for UI/API explanations"
+    ],
+    "status": "ACCEPTED",
+    "mistakes_discovered": [
+      "Syntax error in structures.py method parameter list (fixed get_orientations(self))",
+      "Pre-filter ordering fix in packer.py to ensure individual item boundary check runs before volume check"
+    ],
+    "verification_performed": "Executed python manage.py test (16 passed in 0.045s) and pytest (16 passed in 0.44s)."
+  },
+  {
+    "prompt_number": 5,
+    "timestamp": "2026-08-08T16:39:41+05:30",
+    "user_prompt": "Now expose the recommendation engine through a clean Django interface. Implement API endpoints, tests for 6 key API scenarios, update README.md and AI_USAGE.md.",
+    "ai_response_summary": "Built RecommendationService in shipping/services.py, API views in shipping/views.py (POST /api/boxes/recommend/, GET /api/boxes/, GET /api/products/), tests in tests/test_api.py, and full API documentation in README.md. Verified 22 total tests pass.",
+    "files_changed": [
+      "shipping/services.py",
+      "shipping/views.py",
+      "shipping/urls.py",
+      "tests/test_api.py",
+      "README.md",
+      "AI_USAGE.md",
+      "dev_log.json"
+    ],
+    "decisions_made": [
+      "Built RecommendationService to decouple HTTP views from business logic and ORM",
+      "Supported raw dimension inputs and SKU references",
+      "Documented complete REST API specification in README.md"
+    ],
+    "status": "ACCEPTED",
+    "mistakes_discovered": [
+      "Float cost comparison in test_1_successful_recommendation_raw_dimensions (fixed assertion)"
+    ],
+    "verification_performed": "Executed python manage.py test (22 passed in 0.096s) and pytest (22 passed in 0.63s)."
+  },
+  {
+    "prompt_number": 6,
+    "timestamp": "2026-08-08T16:41:15+05:30",
+    "user_prompt": "Now build a simple but professional Django UI for the Box Selection System. Warehouse user enters order and receives recommended box. Include clear title, dimensions, weight, quantity, submit button, validation, result, cost, capacity, explanation, unpackable state.",
+    "ai_response_summary": "Built interactive warehouse simulator UI (shipping/templates/shipping/base.html & index.html, static/css/style.css, static/js/main.js), view routing in views.py and urls.py, tests in tests/test_views.py. Verified 23 total tests pass.",
+    "files_changed": [
+      "shipping/templates/shipping/base.html",
+      "shipping/templates/shipping/index.html",
+      "shipping/static/css/style.css",
+      "shipping/static/js/main.js",
+      "shipping/views.py",
+      "shipping/urls.py",
+      "tests/test_views.py",
+      "AI_USAGE.md",
+      "dev_log.json"
+    ],
+    "decisions_made": [
+      "Embedded catalog product chips for 1-click order simulation",
+      "Used exact same RecommendationService via AJAX API endpoints to guarantee single source of business logic",
+      "Rendered full candidate evaluations table showing exact rejection reasons per box"
+    ],
+    "status": "ACCEPTED",
+    "mistakes_discovered": [
+      "Missing {% load static %} tag in index.html template (fixed by adding tag)"
+    ],
+    "verification_performed": "Executed python manage.py test (23 passed in 0.110s) and pytest (23 passed in 0.85s)."
+  }
+]

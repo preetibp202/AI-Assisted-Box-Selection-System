@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AI-Assisted Box Selection System{% endblock %}</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <header class="app-header">
+        <div class="header-container">
+            <div class="logo-area">
+                <span class="logo-icon">📦</span>
+                <div>
+                    <h1 class="app-title">Box Selection System</h1>
+                    <p class="app-subtitle">AI-Assisted Warehouse Logistics & 3D Packing Engine</p>
+                </div>
+            </div>
+            <nav class="nav-links">
+                <a href="{% url 'ui_simulator' %}" class="nav-item active">Box Simulator</a>
+                <a href="{% url 'list_boxes_api' %}" target="_blank" class="nav-item">Boxes API</a>
+                <a href="{% url 'list_products_api' %}" target="_blank" class="nav-item">Products API</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="app-footer">
+        <div class="footer-container">
+            <p>&copy; 2026 AI-Assisted Box Selection System &bull; Deterministic 3D Rotational Packing Engine</p>
+        </div>
+    </footer>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

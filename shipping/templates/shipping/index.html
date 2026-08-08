@@ -1,0 +1,163 @@
+{% extends 'shipping/base.html' %}
+{% load static %}
+
+{% block title %}Warehouse Box Selection Simulator{% endblock %}
+
+
+{% block content %}
+<div class="simulator-container">
+    <div class="dashboard-grid">
+        
+        <!-- Left Panel: Order Input Form -->
+        <div class="panel form-panel">
+            <div class="panel-header">
+                <h2>1. Enter Order Items</h2>
+                <p class="panel-desc">Add one or more products with dimensions and weights to simulate box packing.</p>
+            </div>
+
+            <!-- Quick Add Catalog Preset Products -->
+            {% if products %}
+            <div class="preset-section">
+                <label class="section-label">Quick Add Catalog Product:</label>
+                <div class="preset-chips">
+                    {% for p in products %}
+                    <button type="button" class="chip-btn" onclick="addCatalogProduct('{{ p.sku }}', '{{ p.name }}', {{ p.length }}, {{ p.width }}, {{ p.height }}, {{ p.weight }})">
+                        + {{ p.name }} ({{ p.length }}x{{ p.width }}x{{ p.height }} cm, {{ p.weight }} kg)
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <form id="orderForm" onsubmit="handleFormSubmit(event)">
+                <div class="items-table-wrapper">
+                    <table class="items-table">
+                        <thead>
+                            <tr>
+                                <th>Item Name / SKU</th>
+                                <th>Length (cm)</th>
+                                <th>Width (cm)</th>
+                                <th>Height (cm)</th>
+                                <th>Weight (kg)</th>
+                                <th>Qty</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="itemsTableBody">
+                            <!-- Default Row 1 -->
+                            <tr class="item-row">
+                                <td><input type="text" class="input-field item-name" placeholder="e.g. Novel / SKU-BOOK-01" value="Hardcover Novel" required></td>
+                                <td><input type="number" step="0.1" min="0.1" class="input-field item-length" value="22.0" required></td>
+                                <td><input type="number" step="0.1" min="0.1" class="input-field item-width" value="14.0" required></td>
+                                <td><input type="number" step="0.1" min="0.1" class="input-field item-height" value="4.0" required></td>
+                                <td><input type="number" step="0.01" min="0.01" class="input-field item-weight" value="0.8" required></td>
+                                <td><input type="number" min="1" class="input-field item-qty" value="1" required></td>
+                                <td><button type="button" class="btn-icon text-danger" onclick="removeRow(this)" title="Remove item">&times;</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="addNewItemRow()">+ Add Another Item</button>
+                    <button type="submit" class="btn btn-primary" id="submitBtn">
+                        <span id="btnText">📦 Recommend Best Box</span>
+                        <span id="btnSpinner" class="spinner hidden"></span>
+                    </button>
+                </div>
+            </form>
+
+            <div id="errorAlert" class="alert alert-danger hidden">
+                <span class="alert-icon">⚠️</span>
+                <span id="errorMessage"></span>
+            </div>
+        </div>
+
+        <!-- Right Panel: Recommendation Result -->
+        <div class="panel result-panel">
+            <div class="panel-header">
+                <h2>2. Recommendation Result</h2>
+                <p class="panel-desc">Optimal box selection based on cost, 3D rotational fit, and space efficiency.</p>
+            </div>
+
+            <!-- Empty Placeholder -->
+            <div id="placeholderState" class="placeholder-box">
+                <div class="placeholder-icon">📥</div>
+                <h3>Awaiting Order Input</h3>
+                <p>Fill in the item details on the left and click <strong>Recommend Best Box</strong> to see the packing decision.</p>
+            </div>
+
+            <!-- Success State Result -->
+            <div id="successState" class="result-card success-card hidden">
+                <div class="result-badge badge-success">✨ RECOMMENDED BOX</div>
+                <h3 id="boxTitle" class="box-title">Medium Standard Box</h3>
+                <p id="boxCode" class="box-code">Code: BOX-MEDIUM</p>
+
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <span class="metric-label">Estimated Cost</span>
+                        <span id="boxCost" class="metric-value text-accent">$3.00</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">Space Efficiency</span>
+                        <span id="spaceEfficiency" class="metric-value text-success">85.0%</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">Internal Dimensions</span>
+                        <span id="boxDims" class="metric-value">35 × 25 × 20 cm</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">Max Weight Limit</span>
+                        <span id="boxCapacity" class="metric-value">12.0 kg</span>
+                    </div>
+                </div>
+
+                <div class="explanation-box">
+                    <h4>Why this box was chosen:</h4>
+                    <p id="explanationText"></p>
+                </div>
+
+                <div class="order-summary-box">
+                    <span><strong>Order Totals:</strong> <span id="summaryWeight">0.0 kg</span> &bull; <span id="summaryVolume">0.0 cm³</span></span>
+                </div>
+            </div>
+
+            <!-- Unpackable State Result -->
+            <div id="unpackableState" class="result-card danger-card hidden">
+                <div class="result-badge badge-danger">🚫 UNPACKABLE ORDER</div>
+                <h3>No Suitable Box Found</h3>
+                <p id="unpackableMessage" class="unpackable-desc">The order items exceed the maximum dimension, weight, or volume bounds of all active boxes.</p>
+
+                <div class="order-summary-box danger-summary">
+                    <span><strong>Order Weight:</strong> <span id="unpackableWeight">0.0 kg</span> &bull; <strong>Order Volume:</strong> <span id="unpackableVolume">0.0 cm³</span></span>
+                </div>
+            </div>
+
+            <!-- Candidate Evaluation Details Table -->
+            <div id="evaluationsSection" class="evaluations-section hidden">
+                <h4>Candidate Box Evaluations Breakdown</h4>
+                <div class="eval-table-wrapper">
+                    <table class="eval-table">
+                        <thead>
+                            <tr>
+                                <th>Box Code</th>
+                                <th>Status</th>
+                                <th>Rationale / Efficiency</th>
+                            </tr>
+                        </thead>
+                        <tbody id="evaluationsTableBody">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/main.js' %}"></script>
+{% endblock %}
